@@ -1,74 +1,43 @@
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { getPost, type Post } from "./api/posts";
+import { createBrowserRouter, RouterProvider } from "react-router";
+import { ROUTE_CONFIG } from "./config/routes";
 
 
 function App() {
-  const [post, setPost] = useState<Post | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  
 
-  useEffect(() => {
-    async function loadPost() {
-      try {
-        const data = await getPost();
-        setPost(data);
-      } catch (err) {
-        setError(
-          err instanceof Error
-            ? err.message
-            : "Error desconocido"
-        );
-      } finally {
-        setLoading(false);
-      }
-    }
+  const LoadingFallback = () => (
+  <div className="flex items-center justify-center h-screen">Cargando módulo…</div>
+);
 
-    loadPost();
-  }, []);
+const router = createBrowserRouter(
+  ROUTE_CONFIG.map((route) => {
+    const Page = (
+      <Suspense fallback={<LoadingFallback />}>
+        <route.Component />   {/* member expression: válido en JSX */}
+      </Suspense>
+    );
+
+    return {
+      path: route.path,
+      element: route.isProtected
+       ? null // ? <ProtectedRoute>{Page}</ProtectedRoute>
+        : Page,
+      handle: { taskReference: route.taskReference, description: route.description },
+    };
+  })
+);
 
   return (
-    <main className="min-h-screen bg-slate-950 p-8 text-white">
-      <section className="mx-auto max-w-2xl">
-        <h1 className="mb-6 text-3xl font-bold">
-          Fútbol Arcade
-        </h1>
 
-        <div className="rounded-xl border border-slate-700 bg-slate-900 p-6">
-          <h2 className="mb-4 text-xl font-semibold">
-            Prueba de conexión API
-          </h2>
+/* <AuthProvider> */
+    <RouterProvider router={router} />
 
-          {loading && <p>Cargando información...</p>}
+  // </AuthProvider>
 
-          {error && (
-            <p className="text-red-400">
-              Error: {error}
-            </p>
-          )}
-
-          {post && (
-            <article>
-              <p className="mb-2 text-sm text-green-400">
-                Conexión exitosa
-              </p>
-
-              <h3 className="mb-3 text-lg font-bold">
-                {post.title}
-              </h3>
-
-              <p className="text-slate-300">
-                {post.body}
-              </p>
-
-              <p className="mt-4 text-sm text-slate-500">
-                ID: {post.id}
-              </p>
-            </article>
-          )}
-        </div>
-      </section>
-    </main>
+    
   );
 }
 

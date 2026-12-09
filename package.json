@@ -1,0 +1,8 @@
+{
+  "name": "arcade-futbol",
+  "private": true,
+  "scripts": {
+    "dev:web": "pnpm --filter @arcade-futbol/web dev",
+    "build:web": "pnpm --filter @arcade-futbol/web build"
+  }
+}

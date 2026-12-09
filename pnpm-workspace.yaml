@@ -1,0 +1,7 @@
+# pnpm-workspace.yaml
+packages:
+  - 'web'
+  # If you have other folders like 'packages' or 'apps', add them here too:
+  # - 'packages/*'
+  - 'apps/*'
+  - 'scripts/*'
